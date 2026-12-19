@@ -110,6 +110,7 @@ export function sampleWedding(seed = 2026) {
       apart: [[mama.id, chacha.id]],
       together: [[aman.id, zoya.id]],
     },
+    options: { kidsTable: false },
   }
 }
 

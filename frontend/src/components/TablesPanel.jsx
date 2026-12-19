@@ -1,6 +1,42 @@
 import { ZONES, newId } from '../model.js'
 
-export default function TablesPanel({ tables, onChange }) {
+const SPARE = 0.08 // keep about 8% empty seats for surprises
+
+// Places needed: a wheelchair takes 2.
+export const placesNeeded = (guests) => guests.reduce((s, g) => s + (g.tags?.includes('wheelchair') ? 2 : 1), 0)
+
+// Add or remove tables so the hall fits the guest list. New tables are ordinary (mild) ones.
+// Only ordinary tables are removed (never warm, accessible or near-the-stage ones), from the back first.
+export function fitTables(tables, guests) {
+  const need = Math.ceil(placesNeeded(guests) * (1 + SPARE))
+  const seats = tables.reduce((s, t) => s + t.capacity, 0)
+  const size = tables.length ? Math.round(seats / tables.length) : 10
+  if (seats < need) {
+    const out = [...tables]
+    const cols = Math.max(1, ...tables.map((t) => t.x + 1), Math.min(11, Math.ceil(Math.sqrt(need / size) * 1.6)))
+    const taken = new Set(tables.map((t) => `${t.x},${t.y}`))
+    let have = seats, i = 0, n = Math.max(0, ...tables.map((t) => Number(t.name.match(/\d+/)?.[0]) || 0))
+    while (have < need) {
+      while (taken.has(`${i % cols},${Math.floor(i / cols)}`)) i++
+      const x = i % cols, y = Math.floor(i / cols)
+      taken.add(`${x},${y}`)
+      out.push({ id: newId('t'), name: `Table ${++n}`, capacity: size, zone: 'mild', accessible: false, nearStage: false, x, y })
+      have += size
+    }
+    return out
+  }
+  const plain = tables.filter((t) => t.zone === 'mild' && !t.accessible && !t.nearStage)
+    .sort((a, b) => b.y - a.y || b.x - a.x)
+  const drop = new Set()
+  let have = seats
+  for (const t of plain) {
+    if (have - t.capacity < need) break
+    drop.add(t.id); have -= t.capacity
+  }
+  return tables.filter((t) => !drop.has(t.id))
+}
+
+export default function TablesPanel({ tables, guests = [], onChange }) {
   const update = (id, patch) => onChange(tables.map((t) => (t.id === id ? { ...t, ...patch } : t)))
   const remove = (id) => onChange(tables.filter((t) => t.id !== id))
 
@@ -25,6 +61,23 @@ export default function TablesPanel({ tables, onChange }) {
         <li><strong>{by('draughty')}</strong> draughty</li>
         <li><strong>{tables.filter((t) => t.nearStage).reduce((s, t) => s + t.capacity, 0)}</strong> near stage</li>
       </ul>
+      {(() => {
+        const need = placesNeeded(guests)
+        const fitted = fitTables(tables, guests)
+        const diff = fitted.length - tables.length
+        const short = seats < need
+        return (
+          <div className={`fit ${short ? 'short' : diff === 0 ? 'ok' : ''}`} role="status">
+            <p>{guests.length} guests need <strong>{need}</strong> places{need > guests.length ? ' (a wheelchair takes 2)' : ''}; the hall has <strong>{seats}</strong> seats.
+              {short ? ` ${need - seats} short!` : diff === 0 ? ' Good fit ✓' : ` ${seats - need} spare.`}</p>
+            {diff !== 0 && (
+              <button type="button" className="btn small" onClick={() => onChange(fitted)}>
+                {diff > 0 ? `+ Add ${diff} table${diff === 1 ? '' : 's'} to fit everyone` : `− Remove ${-diff} spare table${diff === -1 ? '' : 's'}`}
+              </button>
+            )}
+          </div>
+        )
+      })()}
       <p className="muted">Tip: click a table on the floor plan to see who sits there.</p>
       <table className="tables-edit">
         <thead><tr><th>Table</th><th>Seats</th><th>Where</th><th title="Wheelchair-accessible">♿</th><th title="Near the stage (VIP tables)">⭐</th><th /></tr></thead>

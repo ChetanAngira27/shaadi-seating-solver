@@ -63,6 +63,19 @@ test('400-guest sample: no broken rules, most families together', () => {
   assert.equal(e.stats.vipFront, 25, 'every VIP (bride\'s and groom\'s families) sits near the stage')
 })
 
+test("kids' table: children sit together, away from the door", () => {
+  const v = validate({ ...sampleWedding(), options: { kidsTable: true } })
+  assert.equal(v.ok, true)
+  const r = solve(v.problem, { seed: 1 })
+  assert.equal(r.hard, 0)
+  const e = explain(v.problem, r.assignment)
+  const kids = v.problem.guests.filter((g) => g.tags.includes('child'))
+  assert.ok(kids.length > 20, `${kids.length} children`)
+  assert.ok(e.stats.kidsTables <= Math.ceil(kids.length / 10) + 1, `${kids.length} children at ${e.stats.kidsTables} tables`)
+  const draughty = new Set(v.problem.tables.filter((t) => t.zone === 'draughty').map((t) => t.id))
+  assert.equal(kids.filter((g) => draughty.has(r.assignment[g.id])).length, 0)
+})
+
 test('VIP guests get the tables near the stage first', () => {
   const p = small()
   p.tables.push({ id: 'front', name: 'Near the stage', capacity: 4, zone: 'mild', nearStage: true })

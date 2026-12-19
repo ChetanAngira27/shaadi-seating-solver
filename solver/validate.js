@@ -112,7 +112,10 @@ export function validate(input) {
   if (vips && !stageCap) warnings.push(`${vips} VIP guest(s), but no table is marked "near the stage". Tick ⭐ on the front tables.`)
   else if (vips > stageCap) warnings.push(`${vips} VIP guests but tables near the stage seat only ${stageCap}. Some VIPs will sit further back.`)
 
-  const problem = { guests: cleanGuests, tables: cleanTables, rules: { apart, together } }
+  const options = { kidsTable: !!input.options?.kidsTable }
+  if (options.kidsTable && !cleanGuests.some((g) => hasTag(g, 'child'))) warnings.push("The kids' table is on, but no guest is marked as a child (🧒).")
+
+  const problem = { guests: cleanGuests, tables: cleanTables, rules: { apart, together }, options }
   if (input.previous?.assignment && typeof input.previous.assignment === 'object') {
     problem.previous = { assignment: Object.fromEntries(
       Object.entries(input.previous.assignment).filter(([g, t]) => byId.has(g) && seenT.has(String(t))).map(([g, t]) => [g, String(t)])) }

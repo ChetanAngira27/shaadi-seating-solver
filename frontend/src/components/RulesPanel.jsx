@@ -30,9 +30,18 @@ function PairList({ title, help, pairs, guests, onChange, verb }) {
   )
 }
 
-export default function RulesPanel({ rules, guests, onChange }) {
+export default function RulesPanel({ rules, guests, onChange, options, onOptions }) {
+  const kids = guests.filter((g) => g.tags?.includes('child')).length
   return (
     <div className="panel-body">
+      <section className="rule-block">
+        <h4>Children</h4>
+        <label className="switch">
+          <input type="checkbox" checked={!!options.kidsTable} onChange={(e) => onOptions({ ...options, kidsTable: e.target.checked })} />
+          <span><strong>🧒 Kids' table</strong>: seat all {kids} children together at their own tables (still away from the door).
+            Off: children sit with their parents.</span>
+        </label>
+      </section>
       <PairList title="Keep apart" verb="≠" help="Never at the same table, like those two uncles." pairs={rules.apart} guests={guests}
         onChange={(apart) => onChange({ ...rules, apart })} />
       <PairList title="Keep together" verb="+" help="Always at the same table, even if they're from different families." pairs={rules.together} guests={guests}
@@ -44,7 +53,7 @@ export default function RulesPanel({ rules, guests, onChange }) {
           <li>♿ Wheelchair users sit at accessible tables and take two places.</li>
           <li>⭐ VIP guests (close family, special guests) get the tables near the stage first.</li>
           <li>👨‍👩‍👧 Families sit together where they fit.</li>
-          <li>🧒 Small children are kept away from the draught.</li>
+          <li>🧒 Small children are kept away from the draught{options.kidsTable ? ', together at the kids\' tables' : ''}.</li>
           <li>✉️ After a late RSVP, as few place cards as possible change.</li>
         </ul>
       </section>

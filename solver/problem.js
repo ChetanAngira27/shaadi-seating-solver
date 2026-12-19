@@ -3,6 +3,7 @@
 // guest: { id, name, family, side?, tags: ['vip' | 'elderly' | 'wheelchair' | 'child' | 'prefersWarm'] }
 // table: { id, name, capacity, zone: 'warm' | 'mild' | 'draughty', accessible: bool, nearStage: bool, x?, y? }
 // rules: { apart: [[guestId, guestId]], together: [[guestId, guestId]] }
+// options (optional): { kidsTable: bool }: seat all children together at kids' tables
 // previous (optional, for late RSVPs): { assignment: { guestId: tableId } }
 
 // How much each problem costs. HARD rules should never be broken; the rest are wishes.
@@ -22,6 +23,8 @@ export const W = {
 // A wheelchair user takes the space of 2 chairs (one chair is removed for the wheelchair).
 export const WHEELCHAIR_UNITS = 2
 
+export const KIDS_GROUP = "Kids' table"
+
 export const hasTag = (g, tag) => Array.isArray(g.tags) && g.tags.includes(tag)
 export const unitsOf = (g) => (hasTag(g, 'wheelchair') ? WHEELCHAIR_UNITS : 1)
 
@@ -32,9 +35,13 @@ export function indexProblem(problem) {
   const gIndex = new Map(guests.map((g, i) => [g.id, i]))
   const tIndex = new Map(tables.map((t, i) => [t.id, i]))
 
-  const famIds = [...new Set(guests.map((g) => g.family || `solo:${g.id}`))]
+  // Kids' table: children form one group of their own (seated together, like a family),
+  // instead of sitting with their parents.
+  const kidsTable = !!problem.options?.kidsTable
+  const groupOf = (g) => (kidsTable && hasTag(g, 'child') ? KIDS_GROUP : g.family || `solo:${g.id}`)
+  const famIds = [...new Set(guests.map(groupOf))]
   const famIndex = new Map(famIds.map((f, i) => [f, i]))
-  const famOf = guests.map((g) => famIndex.get(g.family || `solo:${g.id}`))
+  const famOf = guests.map((g) => famIndex.get(groupOf(g)))
   const famMembers = famIds.map(() => [])
   guests.forEach((g, i) => famMembers[famOf[i]].push(i))
 
@@ -63,7 +70,7 @@ export function indexProblem(problem) {
   })
 
   return {
-    problem, guests, tables, gIndex, tIndex, famIds, famOf, famMembers, famMinTables,
+    problem, guests, tables, kidsTable, gIndex, tIndex, famIds, famOf, famMembers, famMinTables,
     units, apartOf, togetherOf, prevAssign,
     vip: guests.map((g) => hasTag(g, 'vip')),
     elderly: guests.map((g) => hasTag(g, 'elderly')),

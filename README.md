@@ -21,6 +21,9 @@ Built for **WeMakeDevs Winter Hacks × AWS Builder Center** (Dec 2026) with
 4. Press **💌 Late RSVP** → *Use an example* → **Seat them**. The Malhotra family (6 people, Nani in a wheelchair)
    is seated, and the banner tells you how many existing place cards had to change (usually **zero**).
 5. Click a table → **Can't come** next to a guest. Their seat is freed without moving anyone else.
+6. **Rules** tab → switch on **🧒 Kids' table** and seat again: the 59 children sit together at their own tables.
+7. **Tables** tab: it tells you whether the hall fits the guest list, and **adds or removes tables** in one click
+   (keeping the warm, accessible and near-the-stage ones).
 
 ## The hard part, and how it's solved
 
@@ -35,6 +38,7 @@ solver can weigh them against each other.
 | No table over capacity (a wheelchair takes 2 places) | Families at one table (or the fewest their size allows) |
 | Wheelchair users at accessible tables | ⭐ VIP guests at tables near the stage |
 | | Grandparents at warm tables |
+| | 🧒 Kids' table (optional): children together at their own tables |
 | Grandparents never at draughty tables | Guests who asked for warmth get it |
 | "Keep apart" pairs at different tables (the uncles) | Children away from the door |
 | "Keep together" pairs at the same table | **Late RSVP: don't move people who already have a place card** |

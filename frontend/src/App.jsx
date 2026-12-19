@@ -88,7 +88,7 @@ export default function App() {
   function startOver(empty) {
     setPlan(null); setSelected(null); setError(null)
     history.replaceState(null, '', location.pathname)
-    setProblem(empty ? { guests: [], tables: sampleWedding().tables, rules: { apart: [], together: [] } } : sampleWedding())
+    setProblem(empty ? { guests: [], tables: sampleWedding().tables, rules: { apart: [], together: [] }, options: { kidsTable: false } } : sampleWedding())
   }
 
   const table = problem.tables.find((t) => t.id === selected)
@@ -140,8 +140,9 @@ export default function App() {
             ))}
           </div>
           {tab === 'guests' && <GuestsPanel guests={problem.guests} onChange={(guests) => setProblem({ ...problem, guests })} />}
-          {tab === 'tables' && <TablesPanel tables={problem.tables} onChange={(tables) => setProblem({ ...problem, tables })} />}
-          {tab === 'rules' && <RulesPanel rules={problem.rules} guests={problem.guests} onChange={(rules) => setProblem({ ...problem, rules })} />}
+          {tab === 'tables' && <TablesPanel tables={problem.tables} guests={problem.guests} onChange={(tables) => setProblem({ ...problem, tables })} />}
+          {tab === 'rules' && <RulesPanel rules={problem.rules} guests={problem.guests} onChange={(rules) => setProblem({ ...problem, rules })}
+            options={problem.options || {}} onOptions={(options) => setProblem({ ...problem, options })} />}
         </aside>
 
         <section className="stage">
