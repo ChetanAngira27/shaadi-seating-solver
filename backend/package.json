@@ -1,0 +1,19 @@
+{
+  "name": "shaadi-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "local": "node local.mjs",
+    "deploy": "node deploy.mjs",
+    "deploy:all": "node deploy.mjs --frontend"
+  },
+  "dependencies": {
+    "@aws-sdk/client-amplify": "^3.1193.0",
+    "@aws-sdk/client-dynamodb": "^3.1193.0",
+    "@aws-sdk/client-iam": "^3.1193.0",
+    "@aws-sdk/client-lambda": "^3.1193.0",
+    "@aws-sdk/client-sfn": "^3.1193.0",
+    "@aws-sdk/client-sts": "^3.1193.0",
+    "adm-zip": "^0.5.16"
+  }
+}

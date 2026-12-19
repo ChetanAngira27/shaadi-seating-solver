@@ -1,7 +1,7 @@
 // Check a seating problem before solving: catch the impossible early and explain why.
 import { hasTag, unitsOf } from './problem.js'
 
-const MAX_GUESTS = 1500
+const MAX_GUESTS = 800 // keeps workflow data under the Step Functions 256 KB limit
 const MAX_TABLES = 200
 
 export function validate(input) {
@@ -93,7 +93,7 @@ export function validate(input) {
   for (const grp of groups.values()) {
     if (grp.length < 2) continue
     const u = grp.reduce((s, g) => s + unitsOf(g), 0)
-    if (u > maxCap) errors.push(`"Keep together" links ${grp.length} people (${grp.slice(0, 3).map((g) => g.name).join(', ')}…), more than the biggest table seats (${maxCap}).`)
+    if (u > maxCap) errors.push(`"Keep together" links ${grp.length} people (${grp.slice(0, 3).map((g) => g.name).join(', ')}${grp.length > 3 ? '…' : ''}), more than the biggest table seats (${maxCap}).`)
   }
   for (const [a, b] of apart) {
     if (find(a) === find(b)) errors.push(`${nameOf(a)} and ${nameOf(b)} are asked to sit apart and together at the same time.`)

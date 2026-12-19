@@ -1,0 +1,82 @@
+{
+  "Comment": "Shaadi Seating Solver: validate -> 4 solver attempts in parallel -> pick best (retry with more search if a rule is broken) -> save to DynamoDB",
+  "StartAt": "Validate",
+  "States": {
+    "Validate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "${ValidateArn}", "Payload.$": "$" },
+      "OutputPath": "$.Payload",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "IntervalSeconds": 1, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Next": "CanItWork"
+    },
+    "CanItWork": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.ok", "BooleanEquals": false, "Next": "CannotSeat" }],
+      "Default": "SolveInParallel"
+    },
+    "CannotSeat": {
+      "Type": "Pass",
+      "Parameters": { "ok": false, "errors.$": "$.errors", "warnings.$": "$.warnings" },
+      "End": true
+    },
+    "SolveInParallel": {
+      "Type": "Map",
+      "ItemsPath": "$.seeds",
+      "ItemSelector": {
+        "problem.$": "$.problem",
+        "iterations.$": "$.iterations",
+        "seed.$": "$$.Map.Item.Value"
+      },
+      "MaxConcurrency": 4,
+      "ItemProcessor": {
+        "ProcessorConfig": { "Mode": "INLINE" },
+        "StartAt": "SolveAttempt",
+        "States": {
+          "SolveAttempt": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": { "FunctionName": "${SolveArn}", "Payload.$": "$" },
+            "OutputPath": "$.Payload",
+            "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "IntervalSeconds": 1, "MaxAttempts": 2, "BackoffRate": 2 }],
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.attempts",
+      "Next": "PickBest"
+    },
+    "PickBest": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "${PickArn}", "Payload.$": "$" },
+      "OutputPath": "$.Payload",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"], "IntervalSeconds": 1, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Next": "GoodEnough"
+    },
+    "GoodEnough": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.retry", "BooleanEquals": true, "Next": "SolveInParallel" }],
+      "Default": "SavePlan"
+    },
+    "SavePlan": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {
+        "TableName": "${TableName}",
+        "Item": {
+          "planId": { "S.$": "$.planId" },
+          "createdAt": { "S.$": "$$.State.EnteredTime" },
+          "plan": { "S.$": "States.JsonToString($.plan)" }
+        }
+      },
+      "ResultPath": null,
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Pass",
+      "Parameters": { "ok": true, "plan.$": "$.plan" },
+      "End": true
+    }
+  }
+}
