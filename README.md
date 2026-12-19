@@ -24,6 +24,11 @@ Built for **WeMakeDevs Winter Hacks × AWS Builder Center** (Dec 2026) with
 6. **Rules** tab → switch on **🧒 Kids' table** and seat again: the 59 children sit together at their own tables.
 7. **Tables** tab: it tells you whether the hall fits the guest list, and **adds or removes tables** in one click
    (keeping the warm, accessible and near-the-stage ones).
+8. **💬 Tell the planner** in plain English or Hinglish: *"keep Bade Mama and Chacha ji apart"*, *"Aman aur Zoya saath"*,
+   *"make the Kapoor family VIP"*, *"the Mehta family can't come"*, *"sabko bithao"*. Runs in the browser, no AI service needed.
+9. Switch the hall to **Happiness heatmap**: every table shows a 0-100 score. Click a table, then **Why here?**
+   on any guest for the reasons behind their seat. The **Seating quality** gauge scores the whole plan.
+10. **📱 Guest QR**: print it for the entrance. Guests scan it, type their name, and see their table on their phone.
 
 ## The hard part, and how it's solved
 

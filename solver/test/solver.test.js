@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validate, solve, explain, sampleWedding, lateRsvpFamily } from '../index.js'
+import { validate, solve, explain, quality, sampleWedding, lateRsvpFamily } from '../index.js'
 
 const small = () => ({
   guests: [
@@ -116,4 +116,17 @@ test('a guest who drops out frees their seat without reshuffling others', () => 
   const e = explain(v2.problem, r.assignment)
   assert.equal(r.hard, 0)
   assert.ok(e.moved.length <= 3, `moved ${e.moved.length} guests`)
+})
+
+test('quality score explains every seat and drops when a hard rule breaks', () => {
+  const v = validate(small())
+  const r = solve(v.problem, { seed: 7, iterations: 20000 })
+  const q = quality(v.problem, r.assignment)
+  assert.ok(q.score >= 80, `score ${q.score}`)
+  assert.ok(q.guests.e.good.some((x) => /accessible/.test(x)), 'wheelchair user told why')
+  assert.ok(q.guests.c.good.some((x) => /apart from Chacha ji/.test(x)), 'feuding uncle told why')
+  const bad = { ...r.assignment, c: r.assignment.d } // put the uncles together
+  const q2 = quality(v.problem, bad)
+  assert.equal(q2.guests.c.score, 0)
+  assert.ok(q2.score < q.score)
 })

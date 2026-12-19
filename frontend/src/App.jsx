@@ -9,6 +9,9 @@ import RulesPanel from './components/RulesPanel.jsx'
 import Results from './components/Results.jsx'
 import TableDetail from './components/TableDetail.jsx'
 import LateRsvp from './components/LateRsvp.jsx'
+import CommandBar from './components/CommandBar.jsx'
+import GuestQr from './components/GuestQr.jsx'
+import { quality } from '@solver/quality.js'
 
 const SERVICES = ['AWS Amplify', 'Step Functions', 'Lambda', 'DynamoDB']
 const sig = (p) => JSON.stringify([p.guests, p.tables, p.rules])
@@ -23,6 +26,8 @@ export default function App() {
   const [error, setError] = useState(null)
   const [showLate, setShowLate] = useState(false)
   const [find, setFind] = useState('')
+  const [view, setView] = useState('zones')
+  const [showQr, setShowQr] = useState(false)
 
   // ?plan=<id> reopens a saved plan from DynamoDB.
   useEffect(() => {
@@ -36,6 +41,7 @@ export default function App() {
   }, [])
 
   const dirty = plan && sig(plan.problem) !== sig(problem)
+  const q = useMemo(() => (plan ? quality(plan.problem, plan.assignment) : null), [plan])
   const repair = plan?.mode === 'repair'
   const moved = useMemo(() => new Set(repair ? plan.explanation.moved.map((m) => m.id) : []), [plan, repair])
   const added = useMemo(() => new Set(repair ? plan.explanation.added : []), [plan, repair])
@@ -79,6 +85,14 @@ export default function App() {
     if (plan) keepSeats(next)
   }
 
+  // A plain-language command changed the problem (or asked for an action).
+  function onCommand(r) {
+    if (r.find) { setFind(r.find); return }
+    setProblem(r.problem)
+    if (r.action === 'seat') seatEveryone(r.problem)
+    else if (plan && (r.dropOut || r.added)) keepSeats(r.problem)
+  }
+
   function downloadCsv() {
     const blob = new Blob([seatingCsv(problem, plan)], { type: 'text/csv' })
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'seating-plan.csv' })
@@ -120,6 +134,7 @@ export default function App() {
         <div className="toolbar-side">
           {plan && <button className="btn ghost small" onClick={downloadCsv}>⬇ Seating CSV</button>}
           {plan && <button className="btn ghost small" onClick={() => window.print()}>🖨 Table lists</button>}
+          {plan && <button className="btn ghost small" onClick={() => setShowQr(true)}>📱 Guest QR</button>}
           <button className="btn ghost small" onClick={() => startOver(false)}>Sample wedding</button>
           <button className="btn ghost small" onClick={() => startOver(true)}>Empty guest list</button>
         </div>
@@ -146,12 +161,23 @@ export default function App() {
         </aside>
 
         <section className="stage">
+          <CommandBar problem={problem} onApply={onCommand} disabled={!!busy} />
           <div className="card plan-card">
             <div className="plan-head">
               <h2>The hall</h2>
               <input className="search" type="search" placeholder="Where is… (type a name)" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a guest on the floor plan" />
+              {q && (
+                <div className="seg" role="group" aria-label="Colour tables by">
+                  <button type="button" className={view === 'zones' ? 'on' : ''} aria-pressed={view === 'zones'} onClick={() => setView('zones')}>Zones</button>
+                  <button type="button" className={view === 'heat' ? 'on' : ''} aria-pressed={view === 'heat'} onClick={() => setView('heat')}>Happiness heatmap</button>
+                </div>
+              )}
               <ul className="legend" aria-label="Legend">
-                <li><span className="key warm" />Warm</li><li><span className="key mild" />Mild</li><li><span className="key draughty" />Draughty</li>
+                {view === 'heat' && q
+                  ? <><li><span className="key" style={{ background: 'var(--heat-5)' }} />97+</li><li><span className="key" style={{ background: 'var(--heat-4)' }} />93+</li>
+                      <li><span className="key" style={{ background: 'var(--heat-3)' }} />88+</li><li><span className="key" style={{ background: 'var(--heat-2)' }} />80+</li>
+                      <li><span className="key" style={{ background: 'var(--heat-1)' }} />below 80</li></>
+                  : <><li><span className="key warm" />Warm</li><li><span className="key mild" />Mild</li><li><span className="key draughty" />Draughty</li></>}
                 <li><span className="key dot" />Seat (colour = family)</li>
                 {repair && <li><span className="key moved" />Moved</li>}
                 {repair && <li><span className="key added" />New</li>}
@@ -159,7 +185,7 @@ export default function App() {
             </div>
             <div className="plan-wrap">
               <FloorPlan problem={problem} plan={plan} selected={selected} onSelect={setSelected}
-                highlight={highlight} moved={moved} added={added} />
+                highlight={highlight} moved={moved} added={added} heat={view === 'heat' && q ? q.tables : null} />
               {busy && (
                 <div className="busy" role="status" aria-live="polite">
                   <div className="spinner" aria-hidden="true" />
@@ -172,10 +198,10 @@ export default function App() {
             {!plan && !busy && <p className="hint">Press <strong>Seat everyone</strong> to seat all {problem.guests.length} guests. Click any table to see who sits there.</p>}
           </div>
 
-          {table && <TableDetail table={table} plan={plan} problem={problem} moved={moved} added={added}
+          {table && <TableDetail table={table} plan={plan} problem={problem} moved={moved} added={added} quality={q}
             onDropOut={onDropOut} onClose={() => setSelected(null)} />}
 
-          {plan && <Results plan={plan} problem={plan.problem} />}
+          {plan && <Results plan={plan} problem={plan.problem} quality={q} />}
         </section>
       </main>
 
@@ -191,6 +217,7 @@ export default function App() {
         </section>
       )}
 
+      {showQr && plan && <GuestQr planId={plan.planId} onClose={() => setShowQr(false)} />}
       {showLate && <LateRsvp busy={!!busy} onSubmit={onLateRsvp} onClose={() => setShowLate(false)} />}
 
       <footer className="muted">Made for every family that has two uncles who shouldn't share a table.</footer>

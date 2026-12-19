@@ -1,5 +1,5 @@
 // What the plan achieved, what it couldn't do (and why), and how AWS solved it.
-export default function Results({ plan, problem }) {
+export default function Results({ plan, problem, quality }) {
   const e = plan.explanation
   const s = e.stats
   const wheel = problem.guests.filter((g) => g.tags?.includes('wheelchair'))
@@ -21,6 +21,17 @@ export default function Results({ plan, problem }) {
         </div>
       )}
 
+      {quality && (
+        <div className="quality" role="status">
+          <div className="gauge" style={{ '--pct': `${quality.score}%` }} aria-hidden="true"><span>{quality.score}</span></div>
+          <div>
+            <h3>Seating quality: {quality.score}/100</h3>
+            <p className="muted">{quality.happy} of {quality.total} guests got everything they could want. Every guest is scored from 100 (all their needs and
+              wishes met) down, and each table is the average. Switch the floor plan to <strong>Happiness heatmap</strong> to see weak spots,
+              and click a table, then <strong>Why here?</strong>, for any guest's reasons.</p>
+          </div>
+        </div>
+      )}
       <div className="stats">
         <div className={`stat ${e.broken.length ? 'bad' : 'good'}`}>
           <strong>{e.broken.length === 0 ? '✓' : e.broken.length}</strong>
