@@ -30,7 +30,7 @@ export default function FloorPlan({ problem, plan, selected, onSelect, highlight
         <rect x="0" y={H / 2 - 34} width="10" height="68" rx="3" className="door" />
         <text transform={`translate(28 ${H / 2}) rotate(-90)`} textAnchor="middle">🚪 Main door · ❄ cold draught</text>
         <text transform={`translate(${W - 20} ${H / 2}) rotate(90)`} textAnchor="middle">Angithis (heaters) · warm side</text>
-        <text x={W / 2} y="30" textAnchor="middle">♿ Ramp · front row is wheelchair-accessible</text>
+        <text x={W / 2} y="30" textAnchor="middle">🎤 Stage · ⭐ VIP tables near the stage · ♿ ramp to the front row</text>
         {Array.from({ length: rows }, (_, i) => (
           <text key={i} x={W - 48} y={PAD_TOP + i * CELL + CELL / 2 + 6} textAnchor="middle" className="fire" aria-hidden="true">🔥</text>
         ))}
@@ -49,13 +49,14 @@ export default function FloorPlan({ problem, plan, selected, onSelect, highlight
         return (
           <g key={t.id} className={`tbl zone-${t.zone} ${isSel ? 'sel' : ''} ${hit ? 'hit' : ''}`}
             transform={`translate(${cx(t)} ${cy(t)})`} onClick={() => onSelect(t.id)}
-            role="button" tabIndex={0} aria-label={`${t.name}, ${t.zone}${t.accessible ? ', accessible' : ''}, ${k} of ${t.capacity} seats used`}
+            role="button" tabIndex={0} aria-label={`${t.name}, ${t.zone}${t.accessible ? ', accessible' : ''}${t.nearStage ? ', near the stage' : ''}, ${k} of ${t.capacity} seats used`}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(t.id))}>
-            <title>{`${t.name} · ${t.zone}${t.accessible ? ' · accessible' : ''} · ${k}/${t.capacity}${names ? `\n${names}` : ''}`}</title>
+            <title>{`${t.name} · ${t.zone}${t.accessible ? ' · accessible' : ''}${t.nearStage ? ' · near the stage' : ''} · ${k}/${t.capacity}${names ? `\n${names}` : ''}`}</title>
             <circle r={R + 15} className="halo" />
             <circle r={R} className={`top ${over ? 'over' : ''}`} />
             <text className="num" dy="5" textAnchor="middle">{t.name.replace(/^Table\s*/i, '')}</text>
             {t.accessible && <text className="acc" x={R - 2} y={-R + 4} textAnchor="middle" aria-hidden="true">♿</text>}
+            {t.nearStage && <text className="acc" x={-R + 2} y={-R + 4} textAnchor="middle" aria-hidden="true">⭐</text>}
             {Array.from({ length: t.capacity }, (_, i) => (
               <circle key={`e${i}`} r={SEAT_R - 1} cx={SEAT_RING * Math.cos(angle(i))} cy={SEAT_RING * Math.sin(angle(i))} className="seat empty" />
             ))}

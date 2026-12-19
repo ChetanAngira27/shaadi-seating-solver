@@ -59,6 +59,23 @@ test('400-guest sample: no broken rules, most families together', () => {
   const e = explain(v.problem, r.assignment)
   assert.equal(e.broken.length, 0)
   assert.ok(e.stats.familiesTogether / e.stats.families > 0.8, `families together: ${e.stats.familiesTogether}/${e.stats.families}`)
+  assert.equal(e.stats.vip, 25)
+  assert.equal(e.stats.vipFront, 25, 'every VIP (bride\'s and groom\'s families) sits near the stage')
+})
+
+test('VIP guests get the tables near the stage first', () => {
+  const p = small()
+  p.tables.push({ id: 'front', name: 'Near the stage', capacity: 4, zone: 'mild', nearStage: true })
+  p.guests.push({ id: 'v1', name: 'Bride\'s mother', family: 'Bride', tags: ['vip'] }, { id: 'v2', name: 'Bride\'s father', family: 'Bride', tags: ['vip'] })
+  const v = validate(p)
+  assert.equal(v.ok, true)
+  const r = solve(v.problem, { seed: 3, iterations: 20000 })
+  assert.equal(r.hard, 0)
+  assert.equal(r.assignment.v1, 'front')
+  assert.equal(r.assignment.v2, 'front')
+  const noStage = small()
+  noStage.guests.push({ id: 'v1', name: 'VIP', family: 'X', tags: ['vip'] })
+  assert.match(validate(noStage).warnings.join(' '), /near the stage/)
 })
 
 test('late RSVP: new family seated, almost nobody moved', () => {

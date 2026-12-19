@@ -14,7 +14,8 @@ Built for **WeMakeDevs Winter Hacks × AWS Builder Center** (Dec 2026) with
 ## Try it in 30 seconds
 
 1. Open the demo. A sample wedding is loaded: **400 guests, 44 tables, 74 grandparents, 5 wheelchair users,
-   2 feuding uncles**. The hall has a cold main door on the left and angithis (heaters) on the right.
+   2 feuding uncles, 25 VIPs** (the bride's and groom's own families). The hall has a cold main door on the left,
+   angithis (heaters) on the right and the stage at the front, where the ⭐ VIP tables are.
 2. Press **✨ Seat everyone**. About 8 seconds later every guest has a seat.
 3. Click any table to see who sits there. Type a name in **"Where is…"** to find someone.
 4. Press **💌 Late RSVP** → *Use an example* → **Seat them**. The Malhotra family (6 people, Nani in a wheelchair)
@@ -32,7 +33,8 @@ solver can weigh them against each other.
 | Hard rules (must) | Wishes (scored) |
 |---|---|
 | No table over capacity (a wheelchair takes 2 places) | Families at one table (or the fewest their size allows) |
-| Wheelchair users at accessible tables | Grandparents at warm tables |
+| Wheelchair users at accessible tables | ⭐ VIP guests at tables near the stage |
+| | Grandparents at warm tables |
 | Grandparents never at draughty tables | Guests who asked for warmth get it |
 | "Keep apart" pairs at different tables (the uncles) | Children away from the door |
 | "Keep together" pairs at the same table | **Late RSVP: don't move people who already have a place card** |
@@ -42,8 +44,8 @@ heater, away from family, is worse than a grandparent at a mild table with famil
 **whole families with grandparents** to the warm tables, keeps every other grandparent out of the draught,
 and **says so** on the results page instead of failing silently.
 
-**3. Search.** First a greedy placement, hardest families first (wheelchair users, then grandparents, then
-big families). Then **simulated annealing**: about 600,000 small moves (move a guest, swap two guests, move a
+**3. Search.** First a greedy placement, hardest families first (wheelchair users, then VIP families, then
+grandparents, then big families). Then **simulated annealing**: about 600,000 small moves (move a guest, swap two guests, move a
 family group). Each move re-scores only the 2 tables, families and pairs it touches, so a 400-guest plan takes
 about 3 seconds.
 

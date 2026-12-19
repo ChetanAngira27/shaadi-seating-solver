@@ -10,7 +10,7 @@ export function explain(problem, assignment) {
   const tname = (t) => ix.tables[t].name
 
   const tables = ix.tables.map((tb, t) => ({
-    id: tb.id, name: tb.name, zone: tb.zone, accessible: tb.accessible, capacity: tb.capacity,
+    id: tb.id, name: tb.name, zone: tb.zone, accessible: tb.accessible, nearStage: !!tb.nearStage, capacity: tb.capacity,
     used: s.used[t], x: tb.x, y: tb.y,
     guests: [...s.members[t]].sort((a, b) => ix.famOf[a] - ix.famOf[b]).map((g) => ix.guests[g].id),
   }))
@@ -29,6 +29,9 @@ export function explain(problem, assignment) {
   for (let g = 0; g < ix.guests.length; g++) {
     for (const p of ix.togetherOf[g]) if (p > g && s.a[p] !== s.a[g]) broken.push(`${name(g)} and ${name(p)} should sit together but are at ${tname(s.a[g])} and ${tname(s.a[p])}.`)
   }
+
+  const vipBack = ix.guests.map((_, g) => g).filter((g) => ix.vip[g] && !ix.tables[s.a[g]].nearStage)
+  if (vipBack.length) unmet.push(`${vipBack.length} VIP guest(s) are not at a table near the stage: ${vipBack.slice(0, 6).map(name).join(', ')}${vipBack.length > 6 ? '…' : ''}.`)
 
   const warmFull = ix.tables.every((tb, t) => tb.zone !== 'warm' || s.used[t] >= tb.capacity)
   const elderNotWarm = ix.guests.map((_, g) => g).filter((g) => ix.elderly[g] && ix.tables[s.a[g]].zone === 'mild')
@@ -63,6 +66,8 @@ export function explain(problem, assignment) {
     seats: ix.tables.reduce((a, t) => a + t.capacity, 0),
     elderlyWarm: ix.guests.filter((_, g) => ix.elderly[g] && ix.tables[s.a[g]].zone === 'warm').length,
     elderly: ix.elderly.filter(Boolean).length,
+    vip: ix.vip.filter(Boolean).length,
+    vipFront: ix.guests.filter((_, g) => ix.vip[g] && ix.tables[s.a[g]].nearStage).length,
     familiesTogether: ix.famMembers.filter((ms, f) => ms.length > 1 && s.famAt[f].size <= ix.famMinTables[f]).length,
     families: ix.famMembers.filter((ms) => ms.length > 1).length,
   }

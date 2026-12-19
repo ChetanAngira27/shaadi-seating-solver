@@ -1,6 +1,7 @@
 // A realistic winter wedding to try the app with: 400 guests, 44 tables of 10.
 // The hall: main door on the left (cold draught), angithis (heaters) on the right,
-// a ramp at the front so the front row of tables is wheelchair-accessible.
+// the stage at the front, with a ramp so the front row of tables is wheelchair-accessible
+// and the VIP row (closest to the stage).
 import { makeRng } from './rng.js'
 
 const SURNAMES = ['Sharma', 'Verma', 'Gupta', 'Agarwal', 'Kapoor', 'Mehra', 'Chopra', 'Bansal', 'Saxena', 'Joshi',
@@ -27,6 +28,7 @@ export function sampleTables() {
         capacity: 10,
         zone: x === 0 ? 'draughty' : x >= 9 ? 'warm' : 'mild',
         accessible: y === 0,
+        nearStage: y === 0,
         x, y,
       })
       n++
@@ -62,9 +64,10 @@ export function sampleWedding(seed = 2026) {
     return members
   }
 
-  // Two joint families too big for one table.
-  addFamily('Agarwal', 13, 'bride', { grandparents: 2, kids: 4 })
-  addFamily('Reddy', 12, 'groom', { grandparents: 2, kids: 3 })
+  // The bride's and the groom's own families: joint families too big for one table, and VIPs.
+  const vip = (ms) => ms.forEach((g) => g.tags.unshift('vip'))
+  vip(addFamily('Agarwal', 13, 'bride', { grandparents: 2, kids: 4 }))
+  vip(addFamily('Reddy', 12, 'groom', { grandparents: 2, kids: 3 }))
 
   // The two uncles who must not share a table, each with family (and grandparents who want warmth).
   const khanna = addFamily('Khanna', 6, 'bride', { grandparents: 1, kids: 1 })
@@ -97,7 +100,7 @@ export function sampleWedding(seed = 2026) {
 
   // Five wheelchair users: three grandparents and two adults.
   const elders = guests.filter((g) => g.tags.includes('elderly'))
-  const adults = guests.filter((g) => !g.tags.length)
+  const adults = guests.filter((g) => g.tags.every((t) => t === 'vip'))
   for (const g of [elders[3], elders[11], elders[20], adults[30], adults[90]]) g.tags.push('wheelchair')
 
   return {

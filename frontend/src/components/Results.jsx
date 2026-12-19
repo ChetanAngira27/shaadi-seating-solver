@@ -31,6 +31,7 @@ export default function Results({ plan, problem }) {
           <span>grandparents, {elderInDraught ? `${elderInDraught} by the door` : 'none by the door'} · {s.elderlyWarm} at warm tables</span>
         </div>
         <div className="stat"><strong>{s.familiesTogether}/{s.families}</strong><span>families at one table (or the fewest their size allows)</span></div>
+        {s.vip > 0 && <div className={`stat ${s.vipFront === s.vip ? 'good' : ''}`}><strong>{s.vipFront}/{s.vip}</strong><span>⭐ VIP guests near the stage</span></div>}
         <div className={`stat ${wheelOk === wheel.length ? 'good' : 'bad'}`}><strong>{wheelOk}/{wheel.length}</strong><span>wheelchair users at accessible tables</span></div>
       </div>
 

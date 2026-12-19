@@ -13,14 +13,16 @@ function placeCost(ix, g, t, placedAt) {
   if (ix.elderly[g]) c += tb.zone === 'draughty' ? W.HARD : tb.zone !== 'warm' ? W.ELDER_NOT_WARM : 0
   if (ix.child[g] && tb.zone === 'draughty') c += W.CHILD_DRAUGHT
   if (ix.wantsWarm[g] && tb.zone !== 'warm') c += W.WANTS_WARM
+  if (ix.vip[g] && !tb.nearStage) c += W.VIP_NOT_FRONT
   for (const p of ix.apartOf[g]) if (placedAt[p] === t) c += W.HARD
   return c
 }
 
-// Families that are hardest to seat go first: wheelchair users, then grandparents, then big families.
+// Families that are hardest to seat go first: wheelchair users, then VIPs (so they get the
+// front tables), then grandparents, then big families.
 function familyOrder(ix) {
   const difficulty = (ms) =>
-    ms.some((g) => ix.wheelchair[g]) * 1e6 + ms.filter((g) => ix.elderly[g]).length * 1e3 + ms.length
+    ms.some((g) => ix.wheelchair[g]) * 1e6 + ms.some((g) => ix.vip[g]) * 1e5 + ms.filter((g) => ix.elderly[g]).length * 1e3 + ms.length
   return ix.famMembers.map((ms, f) => f).sort((x, y) => difficulty(ix.famMembers[y]) - difficulty(ix.famMembers[x]))
 }
 

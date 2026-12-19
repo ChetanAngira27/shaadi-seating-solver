@@ -10,7 +10,7 @@ export default function TablesPanel({ tables, onChange }) {
     let i = 0
     while (taken.has(`${i % cols},${Math.floor(i / cols)}`)) i++
     const x = i % cols, y = Math.floor(i / cols)
-    onChange([...tables, { id: newId('t'), name: `Table ${tables.length + 1}`, capacity: 10, zone: 'mild', accessible: false, x, y }])
+    onChange([...tables, { id: newId('t'), name: `Table ${tables.length + 1}`, capacity: 10, zone: 'mild', accessible: false, nearStage: false, x, y }])
   }
 
   const seats = tables.reduce((s, t) => s + t.capacity, 0)
@@ -23,10 +23,11 @@ export default function TablesPanel({ tables, onChange }) {
         <li><strong>{seats}</strong> seats</li>
         <li><strong>{by('warm')}</strong> warm</li>
         <li><strong>{by('draughty')}</strong> draughty</li>
+        <li><strong>{tables.filter((t) => t.nearStage).reduce((s, t) => s + t.capacity, 0)}</strong> near stage</li>
       </ul>
       <p className="muted">Tip: click a table on the floor plan to see who sits there.</p>
       <table className="tables-edit">
-        <thead><tr><th>Table</th><th>Seats</th><th>Where</th><th title="Wheelchair-accessible">♿</th><th /></tr></thead>
+        <thead><tr><th>Table</th><th>Seats</th><th>Where</th><th title="Wheelchair-accessible">♿</th><th title="Near the stage (VIP tables)">⭐</th><th /></tr></thead>
         <tbody>
           {tables.map((t) => (
             <tr key={t.id}>
@@ -38,6 +39,7 @@ export default function TablesPanel({ tables, onChange }) {
                 </select>
               </td>
               <td><input type="checkbox" checked={t.accessible} onChange={(e) => update(t.id, { accessible: e.target.checked })} aria-label={`${t.name} is wheelchair-accessible`} /></td>
+              <td><input type="checkbox" checked={!!t.nearStage} onChange={(e) => update(t.id, { nearStage: e.target.checked })} aria-label={`${t.name} is near the stage`} /></td>
               <td><button type="button" className="tag del" onClick={() => remove(t.id)} aria-label={`Remove ${t.name}`}>×</button></td>
             </tr>
           ))}

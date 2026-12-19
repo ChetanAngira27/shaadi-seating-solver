@@ -12,7 +12,7 @@ export default function TableDetail({ table, plan, problem, moved, added, onDrop
       <header>
         <div>
           <h3>{table.name}</h3>
-          <p className="muted">{ZONES[table.zone].label}{table.accessible ? ' · ♿ accessible' : ''} · {used}/{table.capacity} places</p>
+          <p className="muted">{ZONES[table.zone].label}{table.accessible ? ' · ♿ accessible' : ''}{table.nearStage ? ' · ⭐ near the stage' : ''} · {used}/{table.capacity} places</p>
         </div>
         <button type="button" className="tag del" onClick={onClose} aria-label="Close">×</button>
       </header>

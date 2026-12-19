@@ -47,6 +47,7 @@ export class SeatingState {
     }
     if (ix.child[g] && tb.zone === 'draughty') c += W.CHILD_DRAUGHT
     if (ix.wantsWarm[g] && tb.zone !== 'warm') c += W.WANTS_WARM
+    if (ix.vip[g] && !tb.nearStage) c += W.VIP_NOT_FRONT
     if (ix.prevAssign[g] >= 0 && ix.prevAssign[g] !== t) c += W.MOVED
     return c
   }

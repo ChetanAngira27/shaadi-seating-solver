@@ -169,7 +169,7 @@ header.site { display: flex; justify-content: space-between; align-items: center
 
 /* ---------- results ---------- */
 .results { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 .stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; background: #fff; }
 .stat strong { font: 700 26px var(--serif); }

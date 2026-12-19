@@ -28,6 +28,7 @@ export default function GuestsPanel({ guests, onChange }) {
       <ul className="counts">
         <li><strong>{guests.length}</strong> guests</li>
         <li><strong>{families.size}</strong> families</li>
+        <li><strong>{count('vip')}</strong> ⭐</li>
         <li><strong>{count('elderly')}</strong> 👵</li>
         <li><strong>{count('wheelchair')}</strong> ♿</li>
       </ul>
@@ -42,7 +43,7 @@ export default function GuestsPanel({ guests, onChange }) {
               <summary>
                 <span className="swatch" style={{ background: familyColor(fam) }} />
                 <span className="fam-name">{fam}</span>
-                <span className="muted">{members.length}{members.some((g) => has(g, 'elderly')) ? ' · 👵' : ''}{members.some((g) => has(g, 'wheelchair')) ? ' ♿' : ''}</span>
+                <span className="muted">{members.length}{members.some((g) => has(g, 'vip')) ? ' · ⭐' : ''}{members.some((g) => has(g, 'elderly')) ? ' · 👵' : ''}{members.some((g) => has(g, 'wheelchair')) ? ' ♿' : ''}</span>
               </summary>
               <ul className="guest-list">
                 {shown.map((g) => (

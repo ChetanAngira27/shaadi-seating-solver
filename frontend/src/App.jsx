@@ -183,7 +183,7 @@ export default function App() {
           <h1>Seating plan</h1>
           {plan.explanation.tables.filter((t) => t.guests.length).map((t) => (
             <div key={t.id} className="print-table">
-              <h3>{t.name} <small>({t.zone}{t.accessible ? ', accessible' : ''})</small></h3>
+              <h3>{t.name} <small>({t.zone}{t.accessible ? ', accessible' : ''}{t.nearStage ? ', near the stage' : ''})</small></h3>
               <ol>{t.guests.map((id) => <li key={id}>{plan.problem.guests.find((g) => g.id === id)?.name}</li>)}</ol>
             </div>
           ))}

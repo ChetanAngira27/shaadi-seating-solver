@@ -1,5 +1,6 @@
 // Small helpers shared by the components.
 export const TAGS = [
+  ['vip', '⭐', 'VIP (close family, special guest): seated near the stage first'],
   ['elderly', '👵', 'Grandparent / elderly: never in the draught, warm table if possible'],
   ['wheelchair', '♿', 'Wheelchair user: accessible table, takes 2 places'],
   ['child', '🧒', 'Child: kept away from the door'],

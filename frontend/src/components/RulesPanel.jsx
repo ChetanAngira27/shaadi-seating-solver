@@ -42,6 +42,7 @@ export default function RulesPanel({ rules, guests, onChange }) {
         <ul className="always">
           <li>👵 Grandparents are never seated by the door; warm tables go to families with grandparents first.</li>
           <li>♿ Wheelchair users sit at accessible tables and take two places.</li>
+          <li>⭐ VIP guests (close family, special guests) get the tables near the stage first.</li>
           <li>👨‍👩‍👧 Families sit together where they fit.</li>
           <li>🧒 Small children are kept away from the draught.</li>
           <li>✉️ After a late RSVP, as few place cards as possible change.</li>

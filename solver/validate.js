@@ -28,7 +28,7 @@ export function validate(input) {
       name: String(g.name || id).slice(0, 80),
       family: g.family ? String(g.family).slice(0, 80) : '',
       side: g.side ? String(g.side) : '',
-      tags: Array.isArray(g.tags) ? g.tags.filter((t) => ['elderly', 'wheelchair', 'child', 'prefersWarm'].includes(t)) : [],
+      tags: Array.isArray(g.tags) ? g.tags.filter((t) => ['vip', 'elderly', 'wheelchair', 'child', 'prefersWarm'].includes(t)) : [],
     })
   }
   const seenT = new Set()
@@ -44,6 +44,7 @@ export function validate(input) {
       capacity,
       zone: ['warm', 'mild', 'draughty'].includes(t.zone) ? t.zone : 'mild',
       accessible: !!t.accessible,
+      nearStage: !!t.nearStage,
       x: Number(t.x) || 0,
       y: Number(t.y) || 0,
     })
@@ -105,6 +106,11 @@ export function validate(input) {
   if (wantWarm > warmCap) {
     warnings.push(`${wantWarm} guests would like a warm table but warm tables seat only ${warmCap}. Families with grandparents get them first; other grandparents sit with their families at mild tables, never in the draught.`)
   }
+
+  const stageCap = cleanTables.filter((t) => t.nearStage).reduce((s, t) => s + t.capacity, 0)
+  const vips = cleanGuests.filter((g) => hasTag(g, 'vip')).length
+  if (vips && !stageCap) warnings.push(`${vips} VIP guest(s), but no table is marked "near the stage". Tick ⭐ on the front tables.`)
+  else if (vips > stageCap) warnings.push(`${vips} VIP guests but tables near the stage seat only ${stageCap}. Some VIPs will sit further back.`)
 
   const problem = { guests: cleanGuests, tables: cleanTables, rules: { apart, together } }
   if (input.previous?.assignment && typeof input.previous.assignment === 'object') {

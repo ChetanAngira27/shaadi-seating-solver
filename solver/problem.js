@@ -1,7 +1,7 @@
 // The seating problem: guests, tables, rules. Everything else in solver/ works on this shape.
 //
-// guest: { id, name, family, side?, tags: ['elderly' | 'wheelchair' | 'child' | 'prefersWarm'] }
-// table: { id, name, capacity, zone: 'warm' | 'mild' | 'draughty', accessible: bool, x?, y? }
+// guest: { id, name, family, side?, tags: ['vip' | 'elderly' | 'wheelchair' | 'child' | 'prefersWarm'] }
+// table: { id, name, capacity, zone: 'warm' | 'mild' | 'draughty', accessible: bool, nearStage: bool, x?, y? }
 // rules: { apart: [[guestId, guestId]], together: [[guestId, guestId]] }
 // previous (optional, for late RSVPs): { assignment: { guestId: tableId } }
 
@@ -13,6 +13,7 @@ export const W = {
   // their family matters more, so warm tables go to families with the most grandparents.
   ELDER_NOT_WARM: 2,   // grandparents at a mild table
   FAMILY_SPLIT: 3,     // each family member seated away from the family's main table(s)
+  VIP_NOT_FRONT: 5,    // a VIP guest (close family, special guest) not at a table near the stage
   MOVED: 4,            // late RSVP: a guest who already had a place card is moved
   CHILD_DRAUGHT: 2,    // small children near the door
   WANTS_WARM: 1,       // someone who asked for a warm table didn't get one
@@ -64,6 +65,7 @@ export function indexProblem(problem) {
   return {
     problem, guests, tables, gIndex, tIndex, famIds, famOf, famMembers, famMinTables,
     units, apartOf, togetherOf, prevAssign,
+    vip: guests.map((g) => hasTag(g, 'vip')),
     elderly: guests.map((g) => hasTag(g, 'elderly')),
     wheelchair: guests.map((g) => hasTag(g, 'wheelchair')),
     child: guests.map((g) => hasTag(g, 'child')),
