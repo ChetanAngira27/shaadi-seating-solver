@@ -1,0 +1,89 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { validate, solve, explain, sampleWedding, lateRsvpFamily } from '../index.js'
+
+const small = () => ({
+  guests: [
+    { id: 'a', name: 'Dadi', family: 'F1', tags: ['elderly'] },
+    { id: 'b', name: 'Papa', family: 'F1' },
+    { id: 'c', name: 'Mama ji', family: 'F2' },
+    { id: 'd', name: 'Chacha ji', family: 'F3' },
+    { id: 'e', name: 'Wheelchair user', family: 'F4', tags: ['wheelchair'] },
+    { id: 'f', name: 'Friend 1', family: 'F5' },
+    { id: 'g', name: 'Friend 2', family: 'F6' },
+  ],
+  tables: [
+    { id: 'door', name: 'By the door', capacity: 4, zone: 'draughty', accessible: true },
+    { id: 'fire', name: 'By the angithi', capacity: 4, zone: 'warm' },
+    { id: 'mid', name: 'Middle', capacity: 4, zone: 'mild' },
+  ],
+  rules: { apart: [['c', 'd']], together: [['f', 'g']] },
+})
+
+test('meets every hard rule on a small wedding', () => {
+  const v = validate(small())
+  assert.equal(v.ok, true)
+  const r = solve(v.problem, { seed: 7, iterations: 20000 })
+  assert.equal(r.hard, 0)
+  const a = r.assignment
+  assert.notEqual(a.a, 'door', 'grandparent kept out of the draught')
+  assert.equal(a.e, 'door', 'wheelchair user at the only accessible table')
+  assert.notEqual(a.c, a.d, 'the two uncles sit apart')
+  assert.equal(a.f, a.g, 'the together pair sits together')
+})
+
+test('rejects impossible plans with a clear reason', () => {
+  const tooMany = small()
+  tooMany.tables = [{ id: 't', name: 'Only table', capacity: 4, zone: 'mild', accessible: true }]
+  const v1 = validate(tooMany)
+  assert.equal(v1.ok, false)
+  assert.match(v1.errors.join(' '), /Not enough seats/)
+
+  const contradiction = small()
+  contradiction.rules.together.push(['c', 'd'])
+  const v2 = validate(contradiction)
+  assert.equal(v2.ok, false)
+  assert.match(v2.errors.join(' '), /apart and together/)
+
+  const noAccess = small()
+  noAccess.tables.forEach((t) => { t.accessible = false })
+  assert.match(validate(noAccess).errors.join(' '), /accessible/)
+})
+
+test('400-guest sample: no broken rules, most families together', () => {
+  const v = validate(sampleWedding())
+  assert.equal(v.ok, true)
+  assert.equal(v.problem.guests.length, 400)
+  const r = solve(v.problem, { seed: 4 })
+  assert.equal(r.hard, 0)
+  const e = explain(v.problem, r.assignment)
+  assert.equal(e.broken.length, 0)
+  assert.ok(e.stats.familiesTogether / e.stats.families > 0.8, `families together: ${e.stats.familiesTogether}/${e.stats.families}`)
+})
+
+test('late RSVP: new family seated, almost nobody moved', () => {
+  const v = validate(sampleWedding())
+  const first = solve(v.problem, { seed: 1 })
+  const late = lateRsvpFamily().map((g, i) => ({ ...g, id: `late${i}` }))
+  const v2 = validate({ ...v.problem, guests: [...v.problem.guests, ...late], previous: { assignment: first.assignment } })
+  assert.equal(v2.ok, true)
+  const r = solve(v2.problem, { seed: 1 })
+  assert.equal(r.hard, 0)
+  const e = explain(v2.problem, r.assignment)
+  assert.equal(e.added.length, 6)
+  assert.ok(e.moved.length <= 5, `moved ${e.moved.length} guests`)
+  const nani = late.find((g) => g.tags.includes('wheelchair'))
+  const naniTable = v2.problem.tables.find((t) => t.id === r.assignment[nani.id])
+  assert.equal(naniTable.accessible, true)
+})
+
+test('a guest who drops out frees their seat without reshuffling others', () => {
+  const v = validate(sampleWedding())
+  const first = solve(v.problem, { seed: 2 })
+  const remaining = v.problem.guests.filter((g) => g.family !== 'Khanna family')
+  const v2 = validate({ ...v.problem, guests: remaining, previous: { assignment: first.assignment } })
+  const r = solve(v2.problem, { seed: 2 })
+  const e = explain(v2.problem, r.assignment)
+  assert.equal(r.hard, 0)
+  assert.ok(e.moved.length <= 3, `moved ${e.moved.length} guests`)
+})

@@ -1,0 +1,9 @@
+{
+  "name": "shaadi-solver",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
